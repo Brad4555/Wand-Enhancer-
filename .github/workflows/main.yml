@@ -1,0 +1,37 @@
+name: Build Executable
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Allows manual runs from the Actions tab
+
+jobs:
+  build:
+    runs-on: windows-latest # Use ubuntu-latest for Linux or macos-latest for Mac
+
+    steps:
+      # 1. Download your code onto the runner
+      - uses: actions/checkout@v4
+
+      # 2. Set up your programming language environment
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 3. Install dependencies and build tool
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      # 4. Compile the code into an executable
+      - name: Build EXE
+        run: pyinstaller --onefile your_script.py
+
+      # 5. Save the compiled file so you can download it
+      - name: Upload Executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-Executable
+          path: dist/your_script.exe
